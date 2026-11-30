@@ -25,12 +25,12 @@ else
 
     @if (fish is null)
     {
-        <button class="btn btn-primary" @onclick="RevealAsync">Reveal today's fish</button>
+        <button class="btn btn-primary" @onclick="RevealAsync" disabled="@busy">Reveal today's fish</button>
     }
     else
     {
         <div class="card mb-3" style="max-width: 22rem;">
-            @if (fish.HasImage)   @* in Collection.razor use f.HasImage *@
+            @if (fish.HasImage)
             {
                 <img src="/fish-image/@fish.Id" class="card-img-top" alt="@fish.Name" />
             }
@@ -50,12 +50,23 @@ else
                 }
             </div>
         </div>
-        <p class="text-muted">Come back tomorrow for a new fish.</p>
+
+        @if (ClaimsToday < ClaimLimit)
+        {
+            <button class="btn btn-primary mb-2" @onclick="RevealAsync" disabled="@busy">Reveal another fish</button>
+            <p class="text-muted">Your extra claim token gives you a second fish today.</p>
+        }
+        else
+        {
+            <p class="text-muted">Come back tomorrow for a new fish.</p>
+        }
     }
 
     <p class="mt-3">
         <a href="collection">My collection</a> |
         <a href="facts">Fish facts</a> |
+        <a href="wheel">Fish wheel</a> |
+        <a href="shop">Shop</a> |
         <button class="btn btn-link p-0 align-baseline" @onclick="LogOutAsync">Log out</button>
     </p>
 }
@@ -66,9 +77,14 @@ else
     private Fish? fish;
     private string message = "";
     private bool loaded;
+    private bool busy;
 
     private static string Today => DateTime.Now.ToString("yyyy-MM-dd");
 
+    private int ClaimsToday =>
+        user is null || user.DailyDate != Today ? 0 : Math.Max(user.DailyClaimCount, 1);
+
+    private int ClaimLimit => user?.ExtraClaimToken == true ? 2 : 1;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -80,7 +96,7 @@ else
         if (user != null)
         {
             allFish = await Db.GetAllFishAsync();
-            if (user.DailyDate == Today)
+            if (ClaimsToday > 0)
                 fish = allFish.FirstOrDefault(f => f.Id == user.DailyFishId);
         }
 
@@ -90,22 +106,38 @@ else
 
     private async Task RevealAsync()
     {
-        var all = allFish.Where(f => DatabaseService.IsRandomPoolFish(f.Id)).ToList();
-        if (all.Count == 0) return;
-        var unowned = all.Where(f => !user!.FishCollection.Contains(f.Id)).ToList();
-        var isNew = unowned.Count > 0;
-        var pool = isNew ? unowned : all;
-        var pick = pool[Random.Shared.Next(pool.Count)];
-
-        if (isNew)
+        if (busy || user is null || ClaimsToday >= ClaimLimit) return;
+        busy = true;
+        try
         {
-            user!.FishCollection.Add(pick.Id);
-            await Db.AddFishToUserAsync(user.Id, pick.Id);
-        }
-        await Db.SetDailyFishAsync(user!.Id, Today, pick.Id);
+            var all = allFish.Where(f => DatabaseService.IsRandomPoolFish(f.Id)).ToList();
+            if (all.Count == 0) return;
 
-        fish = pick;
-        message = isNew ? "New find! Added to your collection." : "You already had this one.";
+            var unowned = all.Where(f => !user.FishCollection.Contains(f.Id)).ToList();
+            var isNew = unowned.Count > 0;
+            var pool = isNew ? unowned : all;
+            var pick = pool[Random.Shared.Next(pool.Count)];
+
+            var claimNumber = ClaimsToday + 1;
+
+            if (isNew)
+            {
+                user.FishCollection.Add(pick.Id);
+                await Db.AddFishToUserAsync(user.Id, pick.Id);
+            }
+            await Db.SetDailyFishAsync(user.Id, Today, pick.Id, claimNumber);
+
+            user.DailyDate = Today;
+            user.DailyClaimCount = claimNumber;
+            user.DailyFishId = pick.Id;
+
+            fish = pick;
+            message = isNew ? "New find! Added to your collection." : "You already had this one.";
+        }
+        finally
+        {
+            busy = false;
+        }
     }
 
     private async Task LogOutAsync()

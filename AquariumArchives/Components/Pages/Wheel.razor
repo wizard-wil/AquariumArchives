@@ -36,13 +36,18 @@
 
             <button class="btn btn-primary spin-button"
                     @onclick="SpinAsync"
-                    disabled="@spinning">
+                    disabled="@(spinning || user.SpinTokens <= 0)">
 
                 @(spinning ? "Spinning..." : "SPIN THE WHEEL")
             </button>
 
             <p class="wheel-note">
                 Spin to receive a random fish!
+                Spin tokens: @user.SpinTokens
+                @if (user.SpinTokens <= 0)
+                {
+                    <text> · <a href="shop">Get one in the shop</a></text>
+                }
             </p>
 
         </div>
@@ -84,7 +89,8 @@
 <p class="mt-3">
     <a href="">Today's fish</a> |
     <a href="collection">My collection</a> |
-    <a href="facts">Fish facts</a>
+    <a href="facts">Fish facts</a> |
+    <a href="shop">Shop</a> |
 
     @if (user is not null)
     {
@@ -231,13 +237,20 @@
         }
 
         spinning = true;
+
+        if (!await Db.TryUseSpinTokenAsync(user.Id))
+        {
+            user.SpinTokens = 0;
+            message = "You need a spin token to spin. Get one in the shop.";
+            spinning = false;
+            return;
+        }
+        user.SpinTokens--;
+
         wonFish = null;
         message = "";
 
-        //For Furute integration of the coin system, put it here
-        //Before spinning, check cost of spin vs coins currently held by the user 
-        // if/then statement for rather their is enough money, followed by deduction of coins. Very easy
-        //implementation.
+        
 
         // Rotate the wheel.
         wheelRotation += 1440 + Random.Shared.Next(0, 360);

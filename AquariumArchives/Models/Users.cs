@@ -16,5 +16,11 @@ namespace AquariumArchives.Models
         public string DailyDate { get; set; } = "";
         public int DailyFishId { get; set; }
         public int FactIndex { get; set; }
+        public int PointsSpent { get; set; }
+        public int SpinTokens { get; set; }
+        public bool ExtraClaimToken { get; set; }
+        public int DailyClaimCount { get; set; }
+        [BsonIgnore]
+        public int Points => FishCollection.Count - PointsSpent;
     }
 }
