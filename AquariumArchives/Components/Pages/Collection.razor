@@ -16,13 +16,13 @@
 }
 else if (user is null)
 {
-    <p class="lead">Log in to see the fish you've collected.</p>
+    <p class="lead" style="color: #FFFFFFFF;">Log in to see the fish you've collected.</p>
     <a class="btn btn-primary" href="login">Log in</a>
 }
 else
 {
-    <p class="lead">@owned of @allFish.Count fish collected</p>
-    <p class="text-muted">Fish points: @user.Points</p>
+    <p class="lead" style="color: #FFFFFFFF;">@owned of @allFish.Count fish collected</p>
+    <p class="text" style="color: #FFFFFFFF;">Fish points: @user.Points</p>
 
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
         @foreach (var f in allFish)
@@ -63,12 +63,13 @@ else
     <a href="facts">Fish facts</a> |
     <a href="wheel">Fish wheel</a> |
     <a href="shop">Shop</a> |
+    <a href="calender">Calender</a> |
 
     @if (user is not null)
     {
         <text> | </text>
 
-        <button class="btn btn-link p-0 align-baseline" @onclick="LogOutAsync">
+        <button @onclick="LogOutAsync">
             Log out
         </button>
     }

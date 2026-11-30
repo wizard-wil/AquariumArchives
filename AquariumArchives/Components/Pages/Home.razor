@@ -21,7 +21,7 @@ else if (user is null)
 }
 else
 {
-    <p class="lead">Welcome, @user.username.</p>
+    <p class="lead" style="color: #FFFFFF;">Welcome, @user.username.</p>
 
     @if (fish is null)
     {
@@ -54,11 +54,11 @@ else
         @if (ClaimsToday < ClaimLimit)
         {
             <button class="btn btn-primary mb-2" @onclick="RevealAsync" disabled="@busy">Reveal another fish</button>
-            <p class="text-muted">Your extra claim token gives you a second fish today.</p>
+            <p class="text" style="color: #FFFFFF;">Your extra claim token gives you a second fish today.</p>
         }
         else
         {
-            <p class="text-muted">Come back tomorrow for a new fish.</p>
+            <p class="text" style="color: #FFFFFF;">Come back tomorrow for a new fish.</p>
         }
     }
 
@@ -67,7 +67,8 @@ else
         <a href="facts">Fish facts</a> |
         <a href="wheel">Fish wheel</a> |
         <a href="shop">Shop</a> |
-        <button class="btn btn-link p-0 align-baseline" @onclick="LogOutAsync">Log out</button>
+        <a href="calender">Calender</a> |
+        <button @onclick="LogOutAsync">Log out</button>
     </p>
 }
 

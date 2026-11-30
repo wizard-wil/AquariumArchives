@@ -49,12 +49,13 @@ else
     <a href="collection">My collection</a> |
     <a href="wheel">Fish wheel</a> |
     <a href="shop">Shop</a> |
+    <a href="calender">Calender</a> |
 
     @if (user is not null)
     {
         <text> | </text>
 
-        <button class="btn btn-link p-0 align-baseline" @onclick="LogOutAsync">
+        <button @onclick="LogOutAsync">
             Log out
         </button>
     }

@@ -21,9 +21,9 @@ else if (user is null)
 }
 else
 {
-    <p class="lead">
+    <p class="lead" style="color: #FFFFFFFF;">
         Fish points: <strong>@user.Points</strong>
-        <span class="text-muted fs-6">
+        <span class="text fs-6" style="color: #FFFFFFFF;">
             (@user.FishCollection.Count fish collected, @user.PointsSpent spent)
         </span>
     </p>
@@ -78,13 +78,14 @@ else
     <a href="">Today's fish</a> |
     <a href="collection">My collection</a> |
     <a href="facts">Fish facts</a> |
-    <a href="wheel">Fish wheel</a>
+    <a href="wheel">Fish wheel</a> |
+    <a href="calender">Calender</a> |
 
     @if (user is not null)
     {
         <text> | </text>
 
-        <button class="btn btn-link p-0 align-baseline" @onclick="LogOutAsync">Log out</button>
+        <button @onclick="LogOutAsync">Log out</button>
     }
 </p>
 

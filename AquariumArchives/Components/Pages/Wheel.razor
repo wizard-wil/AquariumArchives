@@ -13,7 +13,7 @@
 <div class="wheel-page">
 
     <h1>Fish Wheel</h1>
-    <p class="subtitle">Spin the wheel and discover a new fish!</p>
+    <p class="subtitle" style="color: #FFFFFFFF;">Spin the wheel and discover a new fish!</p>
 
     @if (!loaded)
     {
@@ -41,12 +41,12 @@
                 @(spinning ? "Spinning..." : "SPIN THE WHEEL")
             </button>
 
-            <p class="wheel-note">
+            <p class="wheel-note" style="color: #FFFFFF;">
                 Spin to receive a random fish!
                 Spin tokens: @user.SpinTokens
                 @if (user.SpinTokens <= 0)
                 {
-                    <text> · <a href="shop">Get one in the shop</a></text>
+                    <text> · <a href="shop" style="color: #FFFFFF;">Get one in the shop</a></text>
                 }
             </p>
 
@@ -91,12 +91,12 @@
     <a href="collection">My collection</a> |
     <a href="facts">Fish facts</a> |
     <a href="shop">Shop</a> |
+    <a href="calender">Calender</a> |
 
     @if (user is not null)
     {
         <text> | </text>
-        <button class="btn btn-link p-0 align-baseline"
-                @onclick="LogOutAsync">
+        <button onclick="LogOutAsync">
             Log out
         </button>
     }
