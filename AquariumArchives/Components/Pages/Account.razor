@@ -23,7 +23,30 @@ else
 {
     <p class="lead" style="color: #FFFFFFFF;">Signed in as <strong>@user.username</strong></p>
 
-    @* add update here *@
+    <div class="card mt-4">
+        <div class="card-body">
+            <h5 class="card-title">Update account</h5>
+
+            <label class="form-label">Username</label>
+            <input class="form-control mb-2" @bind="newUsername" />
+
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control mb-2" @bind="newEmail" />
+
+            <label class="form-label">New password <span class="text-muted small">(leave blank to keep your current one)</span></label>
+            <input type="password" class="form-control mb-2" @bind="newPassword" />
+
+            <label class="form-label">Current password</label>
+            <input type="password" class="form-control mb-2" @bind="currentPasswordForUpdate" />
+
+            <button class="btn btn-primary" @onclick="SaveAccountChangesAsync" disabled="@isSavingChanges">Save changes</button>
+
+            @if (!string.IsNullOrEmpty(updateMessage))
+            {
+                <p class="mt-2 @(updateFailed ? "text-danger" : "text-success")">@updateMessage</p>
+            }
+        </div>
+    </div>
 
     <div class="card mt-4">
         <div class="card-body">
@@ -72,6 +95,15 @@ else
     private User? user;
     private bool loaded;
 
+    // ----- Update account -----
+    private string newUsername = "";
+    private string newEmail = "";
+    private string newPassword = "";
+    private string currentPasswordForUpdate = "";
+    private string updateMessage = "";
+    private bool updateFailed;
+    private bool isSavingChanges;
+
     private bool isConfirmingDeletion = false;
     private string confirmationPassword = "";
     private string deletionErrorMessage = "";
@@ -83,8 +115,66 @@ else
         var session = await Local.GetAsync<string>("session");
         user = session.Success && session.Value != null ? await Db.GetUserByUsernameAsync(session.Value) : null;
 
+        if (user is not null)
+        {
+            newUsername = user.username;
+            newEmail = user.email;
+        }
+
         loaded = true;
         StateHasChanged();
+    }
+    
+    private async Task SaveAccountChangesAsync()
+    {
+        if (user is null || isSavingChanges) return;
+        updateFailed = true;
+
+        if (currentPasswordForUpdate != user.password)
+        {
+            updateMessage = "Current password is incorrect.";
+            return;
+        }
+
+        var trimmedUsername = newUsername.Trim();
+        var trimmedEmail = newEmail.Trim();
+        if (string.IsNullOrEmpty(trimmedUsername) || string.IsNullOrEmpty(trimmedEmail))
+        {
+            updateMessage = "Username and email can't be empty.";
+            return;
+        }
+
+        isSavingChanges = true;
+        try
+        {
+            if (trimmedUsername != user.username)
+            {
+                if (!await Db.TryUpdateUsernameAsync(user.Id, trimmedUsername))
+                {
+                    updateMessage = "That username is already taken.";
+                    return;
+                }
+
+                // Pages find the logged-in user by the username in "session", so keep it in sync
+                await Local.SetAsync("session", trimmedUsername);
+            }
+
+            if (trimmedEmail != user.email)
+                await Db.UpdateEmailAsync(user.Id, trimmedEmail);
+
+            if (!string.IsNullOrEmpty(newPassword))
+                await Db.UpdatePasswordAsync(user.Id, newPassword);
+
+            user = await Db.GetUserByUsernameAsync(trimmedUsername);
+            newPassword = "";
+            currentPasswordForUpdate = "";
+            updateFailed = false;
+            updateMessage = "Account updated.";
+        }
+        finally
+        {
+            isSavingChanges = false;
+        }
     }
 
     private async Task ConfirmDeleteAccountAsync()

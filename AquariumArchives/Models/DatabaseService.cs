@@ -147,6 +147,33 @@ namespace AquariumArchives.Models
             return deleteResult.DeletedCount == 1;
         }
 
+        // Returns false if the new username is already taken by someone else.
+        public async Task<bool> TryUpdateUsernameAsync(int userId, string newUsername)
+        {
+            try
+            {
+                var existingUser = await GetUserByUsernameAsync(newUsername);
+                if (existingUser != null && existingUser.Id != userId)
+                    return false;
+
+                var updateResult = await _users.UpdateOneAsync(user => user.Id == userId,
+                    Builders<User>.Update.Set(user => user.username, newUsername));
+                return updateResult.MatchedCount == 1;
+            }
+            catch (MongoWriteException ex) when (ex.WriteError.Category == ServerErrorCategory.DuplicateKey)
+            {
+                return false;
+            }
+        }
+
+        public async Task UpdateEmailAsync(int userId, string newEmail) =>
+            await _users.UpdateOneAsync(user => user.Id == userId,
+                Builders<User>.Update.Set(user => user.email, newEmail));
+
+        public async Task UpdatePasswordAsync(int userId, string newPassword) =>
+            await _users.UpdateOneAsync(user => user.Id == userId,
+                Builders<User>.Update.Set(user => user.password, newPassword));
+
         private async Task<bool> TryPurchaseAsync(int userId, int cost, UpdateDefinition<User> grant, BsonDocument? extraFilter = null)
         {
             var filter = new BsonDocument
