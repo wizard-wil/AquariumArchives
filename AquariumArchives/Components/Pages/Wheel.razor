@@ -59,27 +59,21 @@
 
         @if (wonFish is not null)
         {
-            <div class="fish-result">
-
-                <h2>You won!</h2>
-
-                @if (wonFish.HasImage)
+    
+            <div class="card mx-auto mt-4" style="max-width: 350px;">
+            @if (wonFish.HasImage)
                 {
-                    <img src="/fish-image/@wonFish.Id"
-                         alt="@wonFish.Name" />
+                    <img src="/fish-image/@wonFish.Id" class="card-img-top" alt="@wonFish.Name" />
                 }
                 else
                 {
-                    <div class="fish-placeholder">🐟</div>
+                    <div class="card-img-top bg-light text-center fs-1 py-4" aria-hidden="true">🐟</div>
                 }
-
-                <h3>@wonFish.Name</h3>
-                <p>@wonFish.Description</p>
-
-                <p class="success-message">
-                    Your fish has been added to your collection!
-                </p>
-
+                <div class="card-body">
+                    <h5 class="card-title">@wonFish.Name</h5>
+                    <p class="card-text">@wonFish.Description</p>
+                    <p class="success-message">Your fish has been added to your collection!</p>
+                </div>
             </div>
         }
     }
@@ -92,6 +86,7 @@
     <a href="facts">Fish facts</a> |
     <a href="shop">Shop</a> |
     <a href="calender">Calender</a> |
+    <a href="account">Account</a> |
 
     @if (user is not null)
     {

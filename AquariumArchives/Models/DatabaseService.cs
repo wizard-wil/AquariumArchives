@@ -141,6 +141,12 @@ namespace AquariumArchives.Models
             return result.ModifiedCount == 1;
         }
 
+        public async Task<bool> DeleteUserAsync(int userId)
+        {
+            var deleteResult = await _users.DeleteOneAsync(user => user.Id == userId);
+            return deleteResult.DeletedCount == 1;
+        }
+
         private async Task<bool> TryPurchaseAsync(int userId, int cost, UpdateDefinition<User> grant, BsonDocument? extraFilter = null)
         {
             var filter = new BsonDocument

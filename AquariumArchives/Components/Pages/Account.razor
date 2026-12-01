@@ -1,0 +1,123 @@
+﻿@page "/account"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@using AquariumArchives.Models
+@inject ProtectedLocalStorage Local
+@inject DatabaseService Db
+@inject NavigationManager Nav
+
+<PageTitle>My account</PageTitle>
+
+<h1>My account</h1>
+
+@if (!loaded)
+{
+    <p>Loading…</p>
+}
+else if (user is null)
+{
+    <p class="lead" style="color: #FFFFFFFF;">Log in to manage your account.</p>
+    <a class="btn btn-primary" href="login">Log in</a>
+}
+else
+{
+    <p class="lead" style="color: #FFFFFFFF;">Signed in as <strong>@user.username</strong></p>
+
+    @* add update here *@
+
+    <div class="card mt-4">
+        <div class="card-body">
+            <h5 class="card-title">Delete account</h5>
+
+            @if (!isConfirmingDeletion)
+            {
+                <p class="card-text">Permanently delete your account and your fish collection.</p>
+                <button class="btn btn-danger" @onclick="() => isConfirmingDeletion = true">Delete account</button>
+            }
+            else
+            {
+                <p class="card-text">This can't be undone. Enter your password to confirm.</p>
+                <input type="password" class="form-control mb-2" placeholder="Password" @bind="confirmationPassword" />
+                <button class="btn btn-danger" @onclick="ConfirmDeleteAccountAsync">Delete permanently</button>
+                <button class="btn btn-secondary" @onclick="CancelDeletion">Cancel</button>
+
+                @if (!string.IsNullOrEmpty(deletionErrorMessage))
+                {
+                    <p class="text-danger mt-2">@deletionErrorMessage</p>
+                }
+            }
+        </div>
+    </div>
+}
+
+<p class="mt-3">
+    <a href="">Today's fish</a> |
+    <a href="collection">My collection</a> |
+    <a href="facts">Fish facts</a> |
+    <a href="wheel">Fish wheel</a> |
+    <a href="shop">Shop</a> |
+    <a href="calender">Calender</a>
+
+    @if (user is not null)
+    {
+        <text> | </text>
+
+        <button @onclick="LogOutAsync">
+            Log out
+        </button>
+    }
+</p>
+
+@code {
+    private User? user;
+    private bool loaded;
+
+    private bool isConfirmingDeletion = false;
+    private string confirmationPassword = "";
+    private string deletionErrorMessage = "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        var session = await Local.GetAsync<string>("session");
+        user = session.Success && session.Value != null ? await Db.GetUserByUsernameAsync(session.Value) : null;
+
+        loaded = true;
+        StateHasChanged();
+    }
+
+    private async Task ConfirmDeleteAccountAsync()
+    {
+        if (user is null) return;
+
+        if (confirmationPassword != user.password)
+        {
+            deletionErrorMessage = "Incorrect password.";
+            return;
+        }
+
+        bool wasDeleted = await Db.DeleteUserAsync(user.Id);
+        if (!wasDeleted)
+        {
+            deletionErrorMessage = "Something went wrong. Please try again.";
+            return;
+        }
+
+        await Local.DeleteAsync("session");
+        Nav.NavigateTo("/", forceLoad: true);
+    }
+
+    private void CancelDeletion()
+    {
+        isConfirmingDeletion = false;
+        confirmationPassword = "";
+        deletionErrorMessage = "";
+    }
+
+    private async Task LogOutAsync()
+    {
+        await Local.DeleteAsync("session");
+        Nav.NavigateTo("/");
+    }
+}

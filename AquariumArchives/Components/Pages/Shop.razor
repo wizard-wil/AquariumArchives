@@ -28,46 +28,48 @@ else
         </span>
     </p>
 
-    @if (!string.IsNullOrEmpty(message))
-    {
-        <div class="alert @(isError ? "alert-danger" : "alert-success")" role="alert" style="max-width: 44rem;">
-            @message
-        </div>
-    }
+    <div class="mx-auto" style="max-width: 44rem;">
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <div class="alert @(isError ? "alert-danger" : "alert-success")" role="alert">
+                @message
+            </div>
+        }
 
-    <div class="row row-cols-1 row-cols-md-2 g-3" style="max-width: 44rem;">
-        <div class="col">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Extra claim token</h5>
-                    <p class="card-text">Claim 2 fish a day instead of 1. Stays with your account permanently.</p>
-                    <p class="fw-semibold">@DatabaseService.ExtraClaimCost points</p>
-                    @if (user.ExtraClaimToken)
-                    {
-                        <button class="btn btn-secondary" disabled>Owned</button>
-                    }
-                    else
-                    {
-                        <button class="btn btn-primary" @onclick="BuyExtraClaimAsync"
-                                disabled="@(busy || user.Points < DatabaseService.ExtraClaimCost)">
-                            Redeem
-                        </button>
-                    }
+        <div class="row row-cols-1 row-cols-md-2 g-3">
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Extra claim token</h5>
+                        <p class="card-text">Claim 2 fish a day instead of 1. Stays with your account permanently.</p>
+                        <p class="fw-semibold">@DatabaseService.ExtraClaimCost points</p>
+                        @if (user.ExtraClaimToken)
+                        {
+                            <button class="btn btn-secondary" disabled>Owned</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-primary" @onclick="BuyExtraClaimAsync"
+                                    disabled="@(busy || user.Points < DatabaseService.ExtraClaimCost)">
+                                Redeem
+                            </button>
+                        }
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="col">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Spin token</h5>
-                    <p class="card-text">Lets you spin the fish wheel once. The token is used up when you spin.</p>
-                    <p class="fw-semibold mb-1">@DatabaseService.SpinTokenCost points</p>
-                    <p class="text-muted small">You have @user.SpinTokens</p>
-                    <button class="btn btn-primary" @onclick="BuySpinTokenAsync"
-                            disabled="@(busy || user.Points < DatabaseService.SpinTokenCost)">
-                        Redeem
-                    </button>
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Spin token</h5>
+                        <p class="card-text">Lets you spin the fish wheel once. The token is used up when you spin.</p>
+                        <p class="fw-semibold mb-1">@DatabaseService.SpinTokenCost points</p>
+                        <p class="text-muted small">You have @user.SpinTokens</p>
+                        <button class="btn btn-primary" @onclick="BuySpinTokenAsync"
+                                disabled="@(busy || user.Points < DatabaseService.SpinTokenCost)">
+                            Redeem
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -80,6 +82,7 @@ else
     <a href="facts">Fish facts</a> |
     <a href="wheel">Fish wheel</a> |
     <a href="calender">Calender</a> |
+    <a href="account">Account</a> |
 
     @if (user is not null)
     {
