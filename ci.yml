@@ -1,0 +1,36 @@
+name: AquariumArchives CI
+
+on:
+    push:
+        branches:
+            - master
+            - ci-pipeline
+
+    pull_request:
+        branches:
+            - master
+
+    permissions:
+        contents: read
+
+    jobs:
+        build-and-test:
+            runs_on: ubuntu-latest
+
+            steps:
+                - name: Checkout repository
+                  uses: actions/checkout@v4
+
+                - name: Set up .NET
+                  uses: actions/setup-dotnet@v4
+                  with:
+                        dotnet-version: 8.0.x
+
+                - name: Restore dependencies
+                  run: dotnet restore AquariumArchives.sln
+
+                - name: Build application
+                  run: dotnet build AquariumArchives.sln --configuration Release --no-restore
+
+                - name: Run unit tests
+                  run: dotnet restore AquariumArchives.sln --configuration Release --no-build --no-restore
