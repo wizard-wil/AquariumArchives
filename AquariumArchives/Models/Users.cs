@@ -22,5 +22,6 @@ namespace AquariumArchives.Models
         public int DailyClaimCount { get; set; }
         [BsonIgnore]
         public int Points => FishCollection.Count - PointsSpent;
+        public List<string> ClaimDates { get; set; } = new();
     }
 }

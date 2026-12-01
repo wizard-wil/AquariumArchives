@@ -118,7 +118,7 @@ namespace AquariumArchives.Models
 
         public async Task SetDailyFishAsync(int userId, string date, int fishId, int claimCount) =>
             await _users.UpdateOneAsync(u => u.Id == userId,
-                Builders<User>.Update.Set(u => u.DailyDate, date).Set(u => u.DailyFishId, fishId).Set(u => u.DailyClaimCount, claimCount));
+                Builders<User>.Update.Set(u => u.DailyDate, date).Set(u => u.DailyFishId, fishId).Set(u => u.DailyClaimCount, claimCount).AddToSet(u => u.ClaimDates, date));
 
         public async Task SetFactIndexAsync(int userId, int index) =>
             await _users.UpdateOneAsync(u => u.Id == userId,
